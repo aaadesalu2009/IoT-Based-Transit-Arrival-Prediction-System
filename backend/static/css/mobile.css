@@ -1,0 +1,114 @@
+.mobile-only {
+    display: none;
+}
+
+/* Polished Button Styles for Mobile Header */
+button.mobile-only {
+    background: transparent;
+    /* No gray background */
+    border: none;
+    font-size: 1.5rem;
+    /* Larger icon */
+    cursor: pointer;
+    color: #424242;
+    /* Dark gray */
+    padding: 5px 10px;
+    border-radius: 5px;
+    transition: background 0.2s;
+    line-height: 1;
+}
+
+button.mobile-only:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+@media (max-width: 768px) {
+    .dashboard-container {
+        grid-template-columns: 1fr !important;
+        /* Force single column */
+        position: relative;
+    }
+
+    .mobile-only {
+        display: inline-block;
+    }
+
+    /* Sidebar (Left) - Slide in */
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 80%;
+        /* Takes up most of screen */
+        height: 100vh;
+        z-index: 1000;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease-in-out;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .sidebar.active {
+        transform: translateX(0);
+    }
+
+    /* Info Panel (Right) - Slide in (Map) */
+    .info-panel {
+        display: flex !important;
+        /* Override display:none from previous media query */
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 100%;
+        /* Full screen map on mobile */
+        height: 100vh;
+        z-index: 1000;
+        transform: translateX(100%);
+        transition: transform 0.3s ease-in-out;
+    }
+
+    .info-panel.active {
+        transform: translateX(0);
+    }
+
+    /* Add a close button to info panel for mobile */
+    /* Add a close button to info panel for mobile - Handled in HTML now */
+
+    /* We can use JS to click this pseudo element logic or just add a real button. 
+       Let's stick to adding a real close button via JS or HTML would be better. 
+       For now, let's keep it simple and assume user toggles it button.
+       Actually, a close button inside .info-panel is crucial. */
+
+    .chat-area {
+        width: 100%;
+    }
+
+    .btn-toggle-ai {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.6rem;
+    }
+
+    .btn-close {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.6rem;
+    }
+
+    /* Optimize Input Area for Mobile */
+    .input-area {
+        padding: 0.5rem;
+    }
+
+    .btn-send {
+        font-size: 0;
+        /* Hide text */
+        padding: 0 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-send::after {
+        content: "➤";
+        font-size: 1.2rem;
+        display: block;
+    }
+}

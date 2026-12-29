@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeRide - Driver Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .login-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1976d2;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+            /* For eye icon positioning */
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #424242;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            padding-right: 40px;
+            /* Make room for eye icon */
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        /* Eye Icon Style */
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 38px;
+            /* Adjust based on label height */
+            cursor: pointer;
+            filter: grayscale(100%);
+            opacity: 0.6;
+        }
+
+        .toggle-password:hover {
+            opacity: 1;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #1976d2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background-color: #1565c0;
+        }
+
+        button:disabled {
+            background-color: #90caf9;
+            cursor: not-allowed;
+        }
+
+        .error {
+            color: #f44336;
+            text-align: center;
+            margin-top: 1rem;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-card">
+        <h1>SafeRide Login</h1>
+        <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="username" placeholder="Enter username" required value="admin">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter password" required>
+                <span class="toggle-password" onclick="togglePassword('password')">👁️</span>
+            </div>
+            <button type="submit">Login</button>
+            <div class="error" id="error-msg"></div>
+        </form>
+
+        <div style="margin-top:1.5rem; text-align:center; font-size:0.9rem;">
+            <a href="#" onclick="showChangePassword()" style="color:#1976d2; text-decoration:none;">Change Password?</a>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="change-pwd-modal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; z-index:1000;">
+        <div class="login-card" style="box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                <h2 style="margin:0; color:#333; font-size:1.5rem;">Change Password</h2>
+                <button onclick="hideChangePassword()"
+                    style="width:auto; padding:5px; background:none; color:#666; font-size:1.5rem; line-height:1;">&times;</button>
+            </div>
+
+            <form onsubmit="handleChangePassword(event)">
+                <div class="form-group">
+                    <input type="text" id="cp-username" placeholder="Username" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="cp-old-password" placeholder="Old Password" required>
+                    <span class="toggle-password" onclick="togglePassword('cp-old-password')"
+                        style="top: 10px;">👁️</span>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="cp-new-password" placeholder="New Password" required>
+                    <span class="toggle-password" onclick="togglePassword('cp-new-password')"
+                        style="top: 10px;">👁️</span>
+                </div>
+                <div style="font-size:0.85rem; color:#666; margin-bottom:1.5rem;">
+                    New password will be securely saved.
+                </div>
+                <button type="submit" style="background-color: #2e7d32;">Update Password</button>
+                <div id="cp-msg" class="error" style="display:block; margin-top:10px;"></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(fieldId) {
+            const input = document.getElementById(fieldId);
+            if (input.type === "password") {
+                input.type = "text";
+            } else {
+                input.type = "password";
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('error-msg');
+            const btn = e.target.querySelector('button');
+
+            btn.disabled = true;
+            btn.textContent = 'Logging in...';
+            errorMsg.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/dashboard/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    localStorage.setItem('token', data.token);
+                    window.location.href = '/dashboard';
+                } else {
+                    errorMsg.textContent = data.message || 'Login failed';
+                    errorMsg.style.display = 'block';
+                    btn.disabled = false;
+                    btn.textContent = 'Login';
+                }
+            } catch (err) {
+                errorMsg.textContent = 'Connection error';
+                errorMsg.style.display = 'block';
+                btn.disabled = false;
+                btn.textContent = 'Login';
+            }
+        }
+
+        function showChangePassword() {
+            document.getElementById('change-pwd-modal').style.display = 'flex';
+        }
+        function hideChangePassword() {
+            document.getElementById('change-pwd-modal').style.display = 'none';
+            document.getElementById('cp-msg').textContent = '';
+        }
+
+        async function handleChangePassword(e) {
+            e.preventDefault();
+            const username = document.getElementById('cp-username').value;
+            const oldPassword = document.getElementById('cp-old-password').value;
+            const newPassword = document.getElementById('cp-new-password').value;
+            const msg = document.getElementById('cp-msg');
+            const btn = e.target.querySelector('button');
+
+            btn.disabled = true;
+            msg.textContent = 'Updating...';
+            msg.style.color = '#666';
+
+            try {
+                const res = await fetch('/api/dashboard/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, old_password: oldPassword, new_password: newPassword })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    msg.style.color = 'green';
+                    msg.textContent = 'Success! Please login with new password.';
+                    setTimeout(() => {
+                        hideChangePassword();
+                        document.getElementById('username').value = username;
+                        document.getElementById('password').value = '';
+                        document.getElementById('password').focus();
+                        btn.disabled = false;
+                    }, 2000);
+                } else {
+                    msg.style.color = 'red';
+                    msg.textContent = data.message || 'Failed to update';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                msg.style.color = 'red';
+                msg.textContent = 'Connection error';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>

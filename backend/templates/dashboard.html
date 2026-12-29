@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeRide - Driver Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <!-- Inline Mobile CSS to bypass cache issues -->
+    <style>
+        .mobile-only {
+            display: none;
+        }
+
+        button.mobile-only {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #424242;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background 0.2s;
+            line-height: 1;
+        }
+
+        button.mobile-only:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        @media (max-width: 768px) {
+
+            /* Use 100dvh (dynamic viewport height) to account for mobile address bars */
+            body {
+                height: 100dvh;
+                overflow: hidden;
+            }
+
+            .dashboard-container {
+                height: 100dvh;
+                grid-template-columns: 1fr !important;
+                grid-template-rows: 1fr;
+                /* Explicit row definition */
+                position: relative;
+            }
+
+            .mobile-only {
+                display: inline-block;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 85%;
+                height: 100dvh;
+                z-index: 1000;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease-in-out;
+                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .info-panel {
+                display: flex !important;
+                position: fixed;
+                top: 0;
+                right: 0;
+                width: 100%;
+                height: 100dvh;
+                z-index: 1000;
+                transform: translateX(100%);
+                transition: transform 0.3s ease-in-out;
+                flex-direction: column;
+                /* Ensure close button stays at top */
+            }
+
+            .info-panel.active {
+                transform: translateX(0);
+            }
+
+            .chat-area {
+                width: 100%;
+                height: 100dvh;
+                display: flex;
+                flex-direction: column;
+            }
+
+            /* Ensure messages take available space but respect input area */
+            .messages-container {
+                flex: 1;
+                overflow-y: auto;
+                min-height: 0;
+            }
+
+            .btn-toggle-ai,
+            .btn-close {
+                font-size: 0.75rem;
+                padding: 0.4rem 0.6rem;
+            }
+
+            /* Compact Input Area - Pinned to bottom behavior via flex */
+            .input-area {
+                padding: 10px;
+                background: #fff;
+                border-top: 1px solid #ddd;
+                padding-bottom: env(safe-area-inset-bottom, 10px);
+                /* iPhone X+ safety */
+                flex-shrink: 0;
+            }
+
+            .btn-send {
+                font-size: 0 !important;
+                /* Force hide text */
+                padding: 0 1rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .btn-send::after {
+                content: "➤";
+                font-size: 1.5rem;
+                display: block;
+                color: #fff;
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&libraries=places"></script>
+    <!-- Note: API Key will need to be injected or user manual update -->
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header" style="display:flex; justify-content:space-between; align-items:center;">
+                <h1>SafeRide 🚌</h1>
+                <button onclick="logout()"
+                    style="background:none; border:none; cursor:pointer; color:var(--gray-300); font-size:0.8rem;">Logout</button>
+            </div>
+            <div class="search-box">
+                <input type="text" placeholder="Search conversations...">
+            </div>
+            <div class="conversations-list" id="conversations-list">
+                <!-- Conversation items will be injected here -->
+                <div class="loading">Loading conversations...</div>
+            </div>
+        </aside>
+
+        <!-- Chat Area -->
+        <main class="chat-area">
+            <header class="chat-header">
+                <button class="btn-icon mobile-only" onclick="toggleSidebar()" style="margin-right:10px;">☰</button>
+                <div class="user-info" id="chat-header-info">
+                    <h2>Select a conversation</h2>
+                    <span class="status">Waiting for selection</span>
+                </div>
+                <div class="actions">
+                    <button class="btn-icon mobile-only" onclick="toggleInfoPanel()" title="View Map"
+                        style="margin-right:5px;">🗺️</button>
+                    <button class="btn-toggle-ai" id="toggle-ai-btn" onclick="toggleAI()">
+                        🤖 AI: ON
+                    </button>
+                    <button class="btn-close" onclick="closeConversation()">Close</button>
+                </div>
+            </header>
+
+            <div class="messages-container" id="messages-container">
+                <div class="empty-state">
+                    <p>Select a conversation to start chatting</p>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <input type="text" id="message-input" placeholder="Type a message...">
+                <button class="btn-send" onclick="sendMessage()">Send</button>
+                <button class="btn-icon" onclick="sendLocationRequest()" title="Send Location">📍</button>
+            </div>
+        </main>
+
+        <!-- Info Panel -->
+        <aside class="info-panel">
+            <div class="mobile-only" style="padding:10px; border-bottom:1px solid #eee; text-align:right;">
+                <button onclick="toggleInfoPanel()"
+                    style="background:none; border:none; font-weight:bold; cursor:pointer;">✕ Close Map</button>
+            </div>
+            <div class="map-container" id="map">
+                <!-- Google Map -->
+            </div>
+
+            <div class="bus-list-container">
+                <h3>Active Buses</h3>
+                <div class="bus-list" id="bus-list">
+                    <!-- Bus cards injected here -->
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/websocket.js"></script>
+    <script src="/static/js/maps.js"></script>
+    <script src="/static/js/chat.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+</body>
+
+</html>

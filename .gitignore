@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+
+# Secrets (never commit real keys)
+.env
+backend/.env
+
+# Build output and local tools
+build/
+dist/
+.freebuff/
+ngrok.exe
+ngrok_final.zip
