@@ -45,8 +45,7 @@ bus-tracking-system/
 │   └── .env.example
 ├── database/schema.sql        Supabase tables
 ├── docs/                      HARDWARE_SETUP.md, API_DOCUMENTATION.md
-├── esp32/bus_tracker/         ESP32 GPS tracker code
-└── qt_test.py                 Small desktop test tool (not needed for the server)
+└── esp32/bus_tracker/         ESP32 GPS tracker code
 ```
 
 ## What you need
