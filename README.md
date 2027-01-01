@@ -48,6 +48,14 @@ bus-tracking-system/
 └── esp32/bus_tracker/         ESP32 GPS tracker code
 ```
 
+## Preview
+
+![SafeRide driver dashboard](docs/dashboard.png)
+
+The driver dashboard. It shows the chat list, the live map, and active buses.
+The list is empty until a bus sends GPS data. The map warning goes away when
+the Google Maps key has billing enabled.
+
 ## What you need
 
 - Python 3.9 or newer
